@@ -1,0 +1,78 @@
+# ==================================================
+# Python
+# ==================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Environment Variables
+.env
+.env.*
+*.env
+
+# Database Files
+*.db
+*.sqlite3
+
+# Pytest / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==================================================
+# FastAPI / Backend
+# ==================================================
+backend/__pycache__/
+backend/*.db
+
+# ==================================================
+# Node / React / Vite
+# ==================================================
+node_modules/
+frontend/node_modules/
+
+# Build output
+dist/
+frontend/dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==================================================
+# Vite
+# ==================================================
+.vite/
+frontend/.vite/
+
+# ==================================================
+# OS / Editor Files
+# ==================================================
+.DS_Store
+Thumbs.db
+*.log
+
+# VS Code
+.vscode/
+
+# JetBrains
+.idea/
+
+# ==================================================
+# Misc
+# ==================================================
+*.bak
+*.swp
+*.tmp
