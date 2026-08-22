@@ -54,13 +54,13 @@ class PolicyAgent(BaseAgent):
                     reasons.append(f"'{db_med.name}' requires a valid prescription on file.")
 
             # Check Allergies
-            if patient_allergies and db_med.description:
-                desc = str(db_med.description).lower()
+            if patient_allergies and db_med.common_allergies:
+                med_allergies = str(db_med.common_allergies).lower()
                 for allergen in patient_allergies:
-                    if allergen in desc or allergen in db_med.name.lower():
+                    if allergen in med_allergies:
                         allergy_conflict = True
                         reasons.append(
-                            f"⚠️ CRITICAL: '{db_med.name}' conflicts with your known allergy to '{allergen}'."
+                            f"CRITICAL: '{db_med.name}' conflicts with your known allergy to '{allergen}'."
                         )
 
         approved = len(reasons) == 0

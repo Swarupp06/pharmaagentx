@@ -130,3 +130,12 @@ pytest tests/ -v
 ---
 
 *Built for HackFusion — Agentic AI Pharmacy Track*
+
+
+## Medicine Data Source of Truth
+- medicines.xlsx is the canonical catalog source.
+- Excel stock_quantity maps to Medicine.stock.
+- Excel equires_prescription maps to Medicine.prescription_required.
+- Database represents runtime operational state.
+- order_history.xlsx is historical order data.
+- The system does not fabricate medicine stock/policy values.
