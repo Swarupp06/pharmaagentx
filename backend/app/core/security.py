@@ -1,91 +1,49 @@
+"""
+Pharma Agent - Security Module
+Handles password hashing and JWT encoding/decoding.
+"""
 from datetime import datetime, timedelta
-from jose import JWTError, jwt
+from typing import Any, Union
+from jose import jwt, JWTError
 from passlib.context import CryptContext
-from fastapi import Depends, HTTPException
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-
-from backend.app.core.database import SessionLocal
-from backend.app.models import User
-
-
-# ========================
-# CONFIG
-# ========================
-
-SECRET_KEY = "pharmaagentx_secret_key"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+from app.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-security = HTTPBearer()
+ALGORITHM = "HS256"
 
 
-# ========================
-# PASSWORD FUNCTIONS
-# ========================
-
-def hash_password(password: str):
-    # bcrypt supports max 72 bytes
-    return pwd_context.hash(password[:72])
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Verify a plain password against the stored bcrypt hash."""
+    return pwd_context.verify(plain_password, hashed_password)
 
 
-# 🔥 ADD THIS (for seed compatibility)
-def get_password_hash(password: str):
-    return hash_password(password)
+def get_password_hash(password: str) -> str:
+    """Generate bcrypt hash for a password."""
+    return pwd_context.hash(password)
 
 
-def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password[:72], hashed_password)
+def create_access_token(subject: Union[str, Any], expires_delta: timedelta = None) -> str:
+    """
+    Generate a JWT token for the user.
+    Creates a token expiring in 1 day by default.
+    """
+    if expires_delta:
+        expire = datetime.utcnow() + expires_delta
+    else:
+        expire = datetime.utcnow() + timedelta(days=1)
+        
+    to_encode = {"exp": expire, "sub": str(subject)}
+    encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET, algorithm=ALGORITHM)
+    return encoded_jwt
 
 
-# ========================
-# TOKEN CREATION
-# ========================
-
-def create_access_token(data: dict):
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-
-# ========================
-# TOKEN VALIDATION
-# ========================
-
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security)
-):
-    token = credentials.credentials
-
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        email: str = payload.get("sub")
-
-        print("🔍 TOKEN EMAIL:", email)
-
-        if email is None:
-            raise HTTPException(status_code=401, detail="Invalid token")
-
-        db = SessionLocal()
-        user = db.query(User).filter(User.email == email).first()
-        db.close()
-
-        if user is None:
-            raise HTTPException(status_code=401, detail="User not found")
-
-        return user
-
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-
-# ========================
-# ROLE PROTECTION
-# ========================
-
-def admin_required(current_user: User = Depends(get_current_user)):
-    if current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="Admin access required")
-
-    return current_user
+def decode_access_token(token: str) -> str:
+    """
+    Decode JWT and return the user ID (subject).
+    Raises JWTError if invalid or expired.
+    """
+    payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[ALGORITHM])
+    user_id: str = payload.get("sub")
+    if user_id is None:
+        raise JWTError("Invalid token payload")
+    return user_id
