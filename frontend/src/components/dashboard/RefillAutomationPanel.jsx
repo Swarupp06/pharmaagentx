@@ -13,10 +13,9 @@ const RefillAutomationPanel = () => {
       try {
         setLoading(true);
 
-        // 🔥 TEMP FIX: Use patient_id = 1 (since Swagger requires it)
-        const data = await getRefillPredictions(1);
+        const data = await getRefillPredictions();
 
-        setRefillData(data.data || []);
+        setRefillData(data || []);
       } catch (err) {
         console.error("Refill fetch error:", err);
         setError("Failed to load refill automation data.");
