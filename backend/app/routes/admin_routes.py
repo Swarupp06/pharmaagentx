@@ -81,3 +81,20 @@ def get_analytics_summary(
         "rejected_orders": rejected_orders,
         "total_active_medicines": total_medicines,
     }
+
+# ── Proactive Refill Alerts ──────────────────────────────────────────────────
+
+@router.get("/refills")
+def get_refill_alerts(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    from app.models.refill_prediction import RefillPrediction
+    from sqlalchemy.orm import joinedload
+    predictions = (
+        db.query(RefillPrediction)
+        .options(joinedload(RefillPrediction.medicine), joinedload(RefillPrediction.user))
+        .order_by(RefillPrediction.estimated_refill_date.asc())
+        .all()
+    )
+    return predictions
