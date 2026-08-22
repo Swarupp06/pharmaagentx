@@ -36,6 +36,7 @@ class TraceContext:
     def __init__(self, trace_id: str, trace_obj: Any):
         self.trace_id = trace_id
         self._trace_obj = trace_obj
+        self.trace_url = getattr(trace_obj, 'get_trace_url', lambda: None)()
         self._active_spans = {}
 
 

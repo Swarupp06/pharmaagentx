@@ -63,6 +63,7 @@ def handle_chat(
 
     # 4. Store Agent Reply
     trace_id = context.trace_context.trace_id if getattr(context, 'trace_context', None) else None
+    trace_url = context.trace_context.trace_url if getattr(context, 'trace_context', None) else None
     
     agent_msg = ChatLog(
         user_id=current_user.id,
@@ -80,7 +81,8 @@ def handle_chat(
         "status": status_label,
         "message": context.final_reply,
         "order_id": context.order_id,
-        "trace_id": trace_id
+        "trace_id": trace_id,
+        "trace_url": trace_url
     }
 
 

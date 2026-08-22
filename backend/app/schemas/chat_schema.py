@@ -15,6 +15,7 @@ class ChatMessageResponse(BaseModel):
     message: str
     order_id: Optional[int] = None
     trace_id: Optional[str] = None
+    trace_url: Optional[str] = None
 
 
 class ChatLogSchema(BaseModel):
