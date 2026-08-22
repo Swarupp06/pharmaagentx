@@ -6,9 +6,9 @@ export default function Register() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
+    name: "",
     email: "",
     password: "",
-    role: "patient",
   });
 
   const [loading, setLoading] = useState(false);
@@ -27,9 +27,9 @@ export default function Register() {
     setError("");
 
     try {
-      await api.post("/register", form);
+      await api.post("/api/auth/register", form);
 
-      // After successful registration → go to login
+      // After successful registration -> go to login
       navigate("/login");
 
     } catch (err) {
@@ -61,6 +61,20 @@ export default function Register() {
 
           <div>
             <label className="text-sm text-gray-600">
+              Full Name
+            </label>
+            <input
+              type="text"
+              name="name"
+              required
+              value={form.name}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm text-gray-600">
               Email
             </label>
             <input
@@ -85,21 +99,6 @@ export default function Register() {
               onChange={handleChange}
               className="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-          </div>
-
-          <div>
-            <label className="text-sm text-gray-600">
-              Role
-            </label>
-            <select
-              name="role"
-              value={form.role}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1"
-            >
-              <option value="patient">Patient</option>
-              <option value="admin">Admin</option>
-            </select>
           </div>
 
           <button

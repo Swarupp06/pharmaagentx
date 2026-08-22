@@ -1,7 +1,15 @@
 import API from "./axios";
 
 export const loginUser = async (credentials) => {
-  const response = await API.post("/login", credentials);
+  const formData = new URLSearchParams();
+  formData.append("username", credentials.email);
+  formData.append("password", credentials.password);
+
+  const response = await API.post("/api/auth/login", formData, {
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+  });
 
   const { access_token } = response.data;
 
