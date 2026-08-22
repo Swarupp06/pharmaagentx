@@ -15,7 +15,23 @@ const RefillAutomationPanel = () => {
 
         const data = await getRefillPredictions();
 
-        setRefillData(data || []);
+        const enrichedData = (data || []).map(item => {
+          const days = (new Date(item.estimated_refill_date) - new Date()) / (1000 * 60 * 60 * 24);
+          let risk_level = "Low";
+          if (days < 3) risk_level = "High";
+          else if (days <= 7) risk_level = "Medium";
+
+          return {
+            ...item,
+            order_id: item.id,
+            medicine_name: item.medicine?.name || "Unknown",
+            refill_date: new Date(item.estimated_refill_date).toLocaleDateString(),
+            status: item.alert_generated ? "alert sent" : "monitoring",
+            risk_level
+          };
+        });
+
+        setRefillData(enrichedData);
       } catch (err) {
         console.error("Refill fetch error:", err);
         setError("Failed to load refill automation data.");

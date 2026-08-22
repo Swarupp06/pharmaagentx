@@ -56,10 +56,12 @@ def get_refill_predictions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_patient),
 ):
+    from sqlalchemy.orm import joinedload
     predictions = (
         db.query(RefillPrediction)
+        .options(joinedload(RefillPrediction.medicine))
         .filter(RefillPrediction.user_id == current_user.id)
-        .order_by(RefillPrediction.predicted_runout_date.asc())
+        .order_by(RefillPrediction.estimated_refill_date.asc())
         .all()
     )
     return predictions
