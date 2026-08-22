@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Pharma Agent AI"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
-    ALLOWED_ORIGINS: str = "http://localhost:4200,http://localhost:3000"
+    ALLOWED_ORIGINS: str = "http://localhost:4200,http://localhost:3000,http://localhost:5173"
 
     # ── Database ─────────────────────────────────────────────────────────────
     DATABASE_URL: str = "sqlite:///./pharma_agent.db"
