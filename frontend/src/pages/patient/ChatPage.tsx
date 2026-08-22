@@ -5,6 +5,7 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  trace_url?: string | null;
 }
 
 export default function ChatPage() {
@@ -78,16 +79,17 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      const res = await api.post("/agent/chat", null, {
-        params: { message: input },
+      const res = await api.post("/api/chat", {
+        message: input,
       });
 
-      const aiText = res.data.response;
+      const aiText = res.data.message;
 
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         content: aiText,
+        trace_url: res.data.trace_url ?? null,
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -207,6 +209,18 @@ export default function ChatPage() {
               }}
             >
               {msg.content}
+              {msg.trace_url && (
+                <div style={{ marginTop: "8px" }}>
+                  <a
+                    href={msg.trace_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#2563eb", fontSize: "12px", textDecoration: "underline" }}
+                  >
+                    View Langfuse Trace
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         ))}
