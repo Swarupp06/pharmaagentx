@@ -14,6 +14,8 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState<number | "">("");
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -21,6 +23,10 @@ export default function ChatPage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    api.get("/api/patient/orders").then(res => setOrders(res.data)).catch(err => console.error("Failed to load orders:", err));
+  }, []);
 
   // 🎤 Speech Recognition
   useEffect(() => {
@@ -119,6 +125,12 @@ export default function ChatPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!selectedOrderId) {
+      alert("Please select an order before uploading.");
+      e.target.value = "";
+      return;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
 
@@ -126,7 +138,7 @@ export default function ChatPage() {
 
     try {
       const res = await api.post(
-        "/agent/upload-prescription",
+        `/api/upload/prescription/${selectedOrderId}`,
         formData,
         {
           headers: {
@@ -135,30 +147,19 @@ export default function ChatPage() {
         }
       );
 
-      const extractedText = res.data.extracted_text;
-      const agentResponse = res.data.agent_response;
-
-      // Show extracted text as system message
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now().toString(),
           role: "assistant",
-          content: `📄 Extracted Prescription Text:\n${extractedText}`,
-        },
-        {
-          id: (Date.now() + 1).toString(),
-          role: "assistant",
-          content: agentResponse,
+          content: `✅ ${res.data.message}\nFile saved at: ${res.data.path}`,
         },
       ]);
-
-      speak(agentResponse);
-
-    } catch {
-      alert("Upload failed.");
+    } catch (err: any) {
+      alert(err.response?.data?.detail || "Upload failed.");
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -288,7 +289,18 @@ export default function ChatPage() {
       </div>
 
       {/* 📸 Prescription Upload */}
-      <div style={{ marginTop: "16px" }}>
+      <div style={{ marginTop: "16px", display: "flex", gap: "8px", alignItems: "center" }}>
+        <select
+          value={selectedOrderId}
+          onChange={(e) => setSelectedOrderId(Number(e.target.value))}
+          style={{ padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db" }}
+        >
+          <option value="">-- Select Order --</option>
+          {orders.map(o => (
+            <option key={o.id} value={o.id}>Order #{o.id} ({new Date(o.order_date).toLocaleDateString()})</option>
+          ))}
+        </select>
+
         <label
           style={{
             display: "inline-block",
@@ -302,7 +314,7 @@ export default function ChatPage() {
           📸 Upload Prescription
           <input
             type="file"
-            accept="image/*"
+            accept="image/*,.pdf,.webp"
             onChange={handlePrescriptionUpload}
             style={{ display: "none" }}
           />
