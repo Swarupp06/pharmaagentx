@@ -12,12 +12,11 @@ export default function SystemIntegrityCard() {
         // Fallback static data since /system/integrity backend endpoint is deprecated
         await new Promise(resolve => setTimeout(resolve, 500));
         setData({
-          classification: "STABLE",
-          integrity_score: 100,
+          classification: "UNAVAILABLE",
+          integrity_score: "--",
           explanation: {
-            database: "Connected",
-            agents: "Online",
-            telemetry: "Active"
+            telemetry: "Not configured",
+            status: "Telemetry endpoint disabled"
           }
         });
       } catch (err) {

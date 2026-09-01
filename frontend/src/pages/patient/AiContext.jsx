@@ -14,10 +14,8 @@ export default function AiContext() {
       // Endpoint /ai-context/ is not available on Generation-2 backend
       await new Promise(resolve => setTimeout(resolve, 500));
       setContextData({
-        status: "Active",
-        memory: "Context is managed per-session by Orchestrator",
-        engine: "Groq LLaMA-3",
-        mode: "Production"
+        status: "Unavailable",
+        message: "AI context telemetry is not available in the current environment.",
       });
     } catch (err) {
       setError("Failed to load AI context.");
